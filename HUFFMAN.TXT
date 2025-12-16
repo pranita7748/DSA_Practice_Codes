@@ -1,0 +1,75 @@
+
+#include <iostream>
+#include <queue>
+#include <unordered_map>
+#include <string>
+using namespace std;
+
+struct Node {
+    char ch; int freq;
+    Node *left, *right;
+    Node(char c, int f) : ch(c), freq(f), left(nullptr), right(nullptr) {}
+    Node(Node *l, Node *r) : ch(0), freq(l->freq + r->freq), left(l), right(r) {}
+};
+
+struct Compare {
+    bool operator()(Node* a, Node* b) { return a->freq > b->freq; }
+};
+
+void buildCodes(Node* root, string str, unordered_map<char, string>& codes) {
+    if (!root) return;
+    if (!root->left && !root->right) codes[root->ch] = str;
+    buildCodes(root->left, str + "0", codes);
+    buildCodes(root->right, str + "1", codes);
+}
+
+string encode(const string& s, unordered_map<char, string>& codes) {
+    string res;
+    for (char c : s) res += codes[c];
+    return res;
+}
+
+string decode(const string& s, Node* root) {
+    string res; Node* cur = root;
+    for (char bit : s) {
+        cur = (bit == '0') ? cur->left : cur->right;
+        if (!cur->left && !cur->right) {
+            res += cur->ch;
+            cur = root;
+        }
+    }
+    return res;
+}
+
+int main() {
+    string msg; 
+    cout << "Enter message: ";
+    getline(cin, msg);
+
+    unordered_map<char, int> freq;
+    for (char c : msg) freq[c]++;
+
+    priority_queue<Node*, vector<Node*>, Compare> pq;
+    for (auto& p : freq) pq.push(new Node(p.first, p.second));
+
+    while (pq.size() > 1) {
+        Node* l = pq.top(); pq.pop();
+        Node* r = pq.top(); pq.pop();
+        pq.push(new Node(l, r));
+    }
+
+    Node* root = pq.top();
+    unordered_map<char, string> codes;
+    buildCodes(root, "", codes);
+
+    string encoded = encode(msg, codes);
+    cout << "\nEncoded: " << encoded << "\n";
+
+    string decoded = decode(encoded, root);
+    cout << "Decoded: " << decoded << "\n";
+
+    return 0;
+}
+
+
+

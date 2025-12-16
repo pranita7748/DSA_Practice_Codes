@@ -1,0 +1,57 @@
+#include <iostream>
+#include <vector>
+using namespace std;
+
+int main() {
+    int n;
+    long long B;
+    cout << "Enter number of campaigns: ";
+    cin >> n;
+    cout << "Enter total budget B: ";
+    cin >> B;
+
+    vector<int> cost(n+1), reach(n+1);
+    for (int i = 1; i <= n; i++) {
+        cout << "Campaign " << i << " cost and reach: ";
+        cin >> cost[i] >> reach[i];
+    }
+
+    vector<vector<long long>> dp(n+1, vector<long long>(B+1, 0));
+
+    for (int i = 1; i <= n; i++) {
+        for (int w = 0; w <= B; w++) {
+            dp[i][w] = dp[i-1][w];
+            if (cost[i] <= w) {
+                long long val = dp[i-1][w-cost[i]] + reach[i];
+                if (val > dp[i][w]) dp[i][w] = val;
+            }
+        }
+    }
+
+    long long maxReach = dp[n][B];
+
+    vector<int> chosen;
+    int w = B;
+    for (int i = n; i >= 1; i--) {
+        if (dp[i][w] != dp[i-1][w]) {
+            chosen.push_back(i);
+            w -= cost[i];
+        }
+    }
+
+    long long totalCost = 0;
+    for (int idx : chosen) totalCost += cost[idx];
+
+    cout << "\nSelected Campaigns: ";
+    if (chosen.empty()) cout << "None";
+    else {
+        for (int i = chosen.size()-1; i >= 0; i--) {
+            cout << chosen[i] << " ";
+        }
+    }
+
+    cout << "\nTotal Cost Used = " << totalCost << endl;
+    cout << "Maximum Reach Achieved = " << maxReach << endl;
+
+    return 0;
+}

@@ -1,0 +1,129 @@
+// Name :Kanhaiya Kale   Roll no:30
+#include <iostream>
+using namespace std;
+
+
+struct Node {
+    int data;
+    Node* left;
+    Node* right;
+};
+
+Node* newNode(int value) {
+    Node* node = new Node();
+    node->data = value;
+    node->left = node->right = nullptr;
+    return node;
+}
+
+Node* insert(Node* root, int value) {
+    if (root == nullptr) {
+        return newNode(value);
+    }
+    if (value < root->data)
+        root->left = insert(root->left, value);
+    else if (value > root->data)
+        root->right = insert(root->right, value);
+    return root;
+}
+
+int findMin(Node* root) {
+    if (root == nullptr) {
+        cout << "Tree is empty!" << endl;
+        return -1;
+    }
+    while (root->left != nullptr)
+        root = root->left;
+    return root->data;
+}
+
+bool search(Node* root, int key) {
+    if (root == nullptr) return false;
+    if (root->data == key) return true;
+    if (key < root->data)
+        return search(root->left, key);
+    else
+        return search(root->right, key);
+}
+
+void inorder(Node* root) {
+    if (root != nullptr) {
+        inorder(root->left);
+        cout << root->data << " ";
+        inorder(root->right);
+    }
+}
+
+void reverseInorder(Node* root) {
+    if (root != nullptr) {
+        reverseInorder(root->right);
+        cout << root->data << " ";
+        reverseInorder(root->left);
+    }
+}
+
+int height(Node* root) {
+    if (root == nullptr) return 0;
+    int leftHeight = height(root->left);
+    int rightHeight = height(root->right);
+    return max(leftHeight, rightHeight) + 1;
+}
+
+int main() {
+    Node* root = nullptr;
+    int choice, value;
+
+    do {
+        cout << "\n--- Binary Search Tree Menu ---\n";
+        cout << "1. Insert new node\n";
+        cout << "2. Find number of nodes in longest path (Height)\n";
+        cout << "3. Find minimum value\n";
+        cout << "4. Search a value\n";
+        cout << "5. Print values in ascending order\n";
+        cout << "6. Print values in descending order\n";
+        cout << "0. Exit\n";
+        cout << "Enter your choice: ";
+        cin >> choice;
+
+        switch (choice) {
+        case 1:
+            cout << "Enter value to insert: ";
+            cin >> value;
+            root = insert(root, value);
+            break;
+        case 2:
+            cout << "Number of nodes in longest path: " << height(root) << endl;
+            break;
+        case 3:
+            cout << "Minimum value: " << findMin(root) << endl;
+            break;
+        case 4:
+            cout << "Enter value to search: ";
+            cin >> value;
+            if (search(root, value))
+                cout << value << " found in the tree." << endl;
+            else
+                cout << value << " not found." << endl;
+            break;
+        case 5:
+            cout << "Values in ascending order: ";
+            inorder(root);
+            cout << endl;
+            break;
+        case 6:
+            cout << "Values in descending order: ";
+            reverseInorder(root);
+            cout << endl;
+            break;
+        case 0:
+            cout << "Exiting program..." << endl;
+            break;
+        default:
+            cout << "Invalid choice, try again." << endl;
+        }
+    } while (choice != 0);
+
+    return 0;
+}
+
+

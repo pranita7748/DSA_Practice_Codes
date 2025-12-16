@@ -1,0 +1,58 @@
+#include <iostream>
+#include <vector>
+using namespace std;
+
+int main() {
+    int n;
+    int S;
+    cout << "Enter number of files: ";
+    cin >> n;
+    cout << "Enter storage capacity (S in GB): ";
+    cin >> S;
+
+    vector<int> size(n+1), value(n+1);
+    for (int i = 1; i <= n; ++i) {
+        cout << "File " << i << " size (GB) and importance: ";
+        cin >> size[i] >> value[i];
+    }
+
+    // dp[i][w] = max importance using first i files with capacity w
+    vector<vector<int>> dp(n+1, vector<int>(S+1, 0));
+
+    for (int i = 1; i <= n; ++i) {
+        for (int w = 0; w <= S; ++w) {
+            dp[i][w] = dp[i-1][w];
+            if (size[i] <= w) {
+                int take = dp[i-1][w - size[i]] + value[i];
+                if (take > dp[i][w]) dp[i][w] = take;
+            }
+        }
+    }
+
+    int maxValue = dp[n][S];
+
+    // reconstruct selected files
+    vector<int> chosen;
+    int w = S;
+    for (int i = n; i >= 1; --i) {
+        if (dp[i][w] != dp[i-1][w]) {
+            chosen.push_back(i);
+            w -= size[i];
+        }
+    }
+
+    int totalSize = 0;
+    for (int idx : chosen) totalSize += size[idx];
+
+    cout << "\nSelected files (indices): ";
+    if (chosen.empty()) cout << "None";
+    else {
+        for (int i = (int)chosen.size()-1; i >= 0; --i) {
+            cout << chosen[i] << (i==0 ? "" : " ");
+        }
+    }
+    cout << "\nTotal size used = " << totalSize << " GB\n";
+    cout << "Total importance = " << maxValue << "\n";
+
+    return 0;
+}

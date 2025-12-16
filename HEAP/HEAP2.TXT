@@ -1,0 +1,72 @@
+#include <iostream>
+using namespace std;
+
+void insertMaxHeap(int heap[], int &size, int value) {
+    heap[size] = value;
+    int i = size;
+    size++;
+
+    
+    while (i != 0 && heap[(i - 1) / 2] < heap[i]) {
+        swap(heap[i], heap[(i - 1) / 2]);
+        i = (i - 1) / 2;
+    }
+}
+
+void insertMinHeap(int heap[], int &size, int value) {
+    heap[size] = value;
+    int i = size;
+    size++;
+
+    
+    while (i != 0 && heap[(i - 1) / 2] > heap[i]) {
+        swap(heap[i], heap[(i - 1) / 2]);
+        i = (i - 1) / 2;
+    }
+}
+
+int main() {
+    int n;
+    cout << "Enter number of students: ";
+    cin >> n;
+
+    int maxHeap[100], minHeap[100];
+    int maxSize = 0, minSize = 0;
+
+    cout << "Enter marks of students:\n";
+    for (int i = 0; i < n; i++) {
+        int mark;
+        cout << "Student " << i + 1 << ": ";
+        cin >> mark;
+
+        insertMaxHeap(maxHeap, maxSize, mark);
+        insertMinHeap(minHeap, minSize, mark);
+    }
+
+    int choice;
+    do {
+        cout << "\nMenu:\n";
+        cout << "1. Find Maximum marks (using Max-Heap)\n";
+        cout << "2. Find Minimum marks (using Min-Heap)\n";
+        cout << "3. Exit\n";
+        cout << "Enter your choice: ";
+        cin >> choice;
+
+        if (choice == 1) {
+            cout << "Maximum marks obtained: " << maxHeap[0] << endl;
+        }
+        else if (choice == 2) {
+            cout << "Minimum marks obtained: " << minHeap[0] << endl;
+        }
+        else if (choice == 3) {
+            cout << "Exiting...\n";
+        }
+        else {
+            cout << "Invalid choice! Try again.\n";
+        }
+    } while (choice != 3);
+
+    return 0;
+}
+
+

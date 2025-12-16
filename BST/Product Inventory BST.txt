@@ -1,0 +1,152 @@
+#include <iostream>
+using namespace std;
+
+struct Node {
+    int code;
+    int qty;
+    Node *left, *right;
+    Node(int c, int q) {
+        code = c;
+        qty = q;
+        left = right = NULL;
+    }
+};
+
+// Insert product
+Node* insertNode(Node* r, int code, int qty) {
+    if (!r) return new Node(code, qty);
+    if (code < r->code) r->left = insertNode(r->left, code, qty);
+    else                r->right = insertNode(r->right, code, qty);
+    return r;
+}
+
+// Search product
+Node* searchNode(Node* r, int code) {
+    if (!r || r->code == code) return r;
+    if (code < r->code) return searchNode(r->left, code);
+    return searchNode(r->right, code);
+}
+
+// Find min
+Node* findMin(Node* r) {
+    while (r && r->left) r = r->left;
+    return r;
+}
+
+// Delete product
+Node* deleteNode(Node* r, int code) {
+    if (!r) return NULL;
+
+    if (code < r->code) r->left = deleteNode(r->left, code);
+    else if (code > r->code) r->right = deleteNode(r->right, code);
+    else {
+        if (!r->left && !r->right) {
+            delete r;
+            return NULL;
+        }
+        else if (!r->left || !r->right) {
+            Node* temp = r->left ? r->left : r->right;
+            delete r;
+            return temp;
+        }
+        else {
+            Node* temp = findMin(r->right);
+            r->code = temp->code;
+            r->qty = temp->qty;
+            r->right = deleteNode(r->right, temp->code);
+        }
+    }
+    return r;
+}
+
+// Ascending order
+void inorderAsc(Node* r) {
+    if (!r) return;
+    inorderAsc(r->left);
+    cout << r->code << " (Qty: " << r->qty << ")\n";
+    inorderAsc(r->right);
+}
+
+// Descending order
+void inorderDesc(Node* r) {
+    if (!r) return;
+    inorderDesc(r->right);
+    cout << r->code << " (Qty: " << r->qty << ")\n";
+    inorderDesc(r->left);
+}
+
+// Find max
+Node* findMax(Node* r) {
+    while (r && r->right) r = r->right;
+    return r;
+}
+
+int main() {
+    Node* root = NULL;
+
+    while (true) {
+        cout << "\nMENU\n";
+        cout << "1. Insert new product\n";
+        cout << "2. Delete product\n";
+        cout << "3. Search product\n";
+        cout << "4. Find min and max product code\n";
+        cout << "5. Display products (asc & desc)\n";
+        cout << "6. Exit\n";
+        cout << "Enter choice: ";
+
+        int ch;
+        cin >> ch;
+
+        if (ch == 1) {
+            int code, qty;
+            cout << "Enter product code: ";
+            cin >> code;
+            cout << "Enter quantity: ";
+            cin >> qty;
+            root = insertNode(root, code, qty);
+            cout << "Product inserted.\n";
+        }
+
+        else if (ch == 2) {
+            int code;
+            cout << "Enter product code to delete: ";
+            cin >> code;
+            root = deleteNode(root, code);
+            cout << "Product deleted (if existed).\n";
+        }
+
+        else if (ch == 3) {
+            int code;
+            cout << "Enter product code to search: ";
+            cin >> code;
+            Node* p = searchNode(root, code);
+            if (p) cout << "Found: Code " << p->code << " | Qty " << p->qty << endl;
+            else cout << "Product not found.\n";
+        }
+
+        else if (ch == 4) {
+            if (!root) {
+                cout << "Inventory empty.\n";
+            } else {
+                cout << "Min code: " << findMin(root)->code << endl;
+                cout << "Max code: " << findMax(root)->code << endl;
+            }
+        }
+
+        else if (ch == 5) {
+            if (!root) cout << "Inventory empty.\n";
+            else {
+                cout << "\nAscending order:\n";
+                inorderAsc(root);
+                cout << "\nDescending order:\n";
+                inorderDesc(root);
+            }
+        }
+
+        else if (ch == 6) break;
+
+        else cout << "Invalid choice.\n";
+    }
+
+    return 0;
+}

@@ -1,0 +1,144 @@
+#include <iostream>
+using namespace std;
+
+struct Node {
+    int id;
+    int salary;
+    Node *left, *right;
+    Node(int i, int s) {
+        id = i;
+        salary = s;
+        left = right = NULL;
+    }
+};
+
+// Insert employee
+Node* insertNode(Node* r, int id, int salary) {
+    if (!r) return new Node(id, salary);
+    if (id < r->id) r->left = insertNode(r->left, id, salary);
+    else            r->right = insertNode(r->right, id, salary);
+    return r;
+}
+
+// Search by ID
+Node* searchNode(Node* r, int id) {
+    if (!r || r->id == id) return r;
+    if (id < r->id) return searchNode(r->left, id);
+    return searchNode(r->right, id);
+}
+
+// Find min salary
+void findMinSalary(Node* r, Node* &minNode) {
+    if (!r) return;
+    findMinSalary(r->left, minNode);
+    if (!minNode || r->salary < minNode->salary) minNode = r;
+    findMinSalary(r->right, minNode);
+}
+
+// Find max salary
+void findMaxSalary(Node* r, Node* &maxNode) {
+    if (!r) return;
+    findMaxSalary(r->left, maxNode);
+    if (!maxNode || r->salary > maxNode->salary) maxNode = r;
+    findMaxSalary(r->right, maxNode);
+}
+
+// Ascending order of IDs
+void inorderAsc(Node* r) {
+    if (!r) return;
+    inorderAsc(r->left);
+    cout << r->id << " (Salary: " << r->salary << ")\n";
+    inorderAsc(r->right);
+}
+
+// Descending order of IDs
+void inorderDesc(Node* r) {
+    if (!r) return;
+    inorderDesc(r->right);
+    cout << r->id << " (Salary: " << r->salary << ")\n";
+    inorderDesc(r->left);
+}
+
+// Count internal nodes
+int countInternal(Node* r) {
+    if (!r || (!r->left && !r->right)) return 0;
+    return 1 + countInternal(r->left) + countInternal(r->right);
+}
+
+// Height
+int height(Node* r) {
+    if (!r) return -1;
+    int h1 = height(r->left);
+    int h2 = height(r->right);
+    return 1 + (h1 > h2 ? h1 : h2);
+}
+
+int main() {
+    Node* root = NULL;
+
+    while (true) {
+        cout << "\nMENU\n";
+        cout << "1. Insert employee\n";
+        cout << "2. Search employee by ID\n";
+        cout << "3. Find employee with min & max salary\n";
+        cout << "4. Display IDs in ascending & descending order\n";
+        cout << "5. Height & internal node count\n";
+        cout << "6. Exit\n";
+        cout << "Enter choice: ";
+
+        int ch;
+        cin >> ch;
+
+        if (ch == 1) {
+            int id, salary;
+            cout << "Enter Employee ID: ";
+            cin >> id;
+            cout << "Enter Salary: ";
+            cin >> salary;
+            root = insertNode(root, id, salary);
+            cout << "Employee added.\n";
+        }
+
+        else if (ch == 2) {
+            int id;
+            cout << "Enter ID to search: ";
+            cin >> id;
+            Node* p = searchNode(root, id);
+            if (p) cout << "Found: ID " << p->id << ", Salary " << p->salary << endl;
+            else   cout << "Employee not found.\n";
+        }
+
+        else if (ch == 3) {
+            if (!root) {
+                cout << "No employees.\n"; 
+            } else {
+                Node *mn = NULL, *mx = NULL;
+                findMinSalary(root, mn);
+                findMaxSalary(root, mx);
+                cout << "Min salary: ID " << mn->id << ", Salary " << mn->salary << endl;
+                cout << "Max salary: ID " << mx->id << ", Salary " << mx->salary << endl;
+            }
+        }
+
+        else if (ch == 4) {
+            if (!root) cout << "No employees.\n";
+            else {
+                cout << "\nAscending order:\n";
+                inorderAsc(root);
+                cout << "\nDescending order:\n";
+                inorderDesc(root);
+            }
+        }
+
+        else if (ch == 5) {
+            cout << "Height of BST: " << height(root) << endl;
+            cout << "Internal nodes: " << countInternal(root) << endl;
+        }
+
+        else if (ch == 6) break;
+
+        else cout << "Invalid choice.\n";
+    }
+
+    return 0;
+}

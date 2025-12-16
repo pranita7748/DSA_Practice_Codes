@@ -1,0 +1,243 @@
+
+#include <iostream>
+#include <vector>
+#include <list>
+#include <utility>
+#include <string>
+using namespace std;
+
+class Graph {
+private:
+    vector<string> cities;
+    vector<list<pair<int, int>>> adjList;
+
+public:
+    int getCityIndex(string name) {
+        for (int i = 0; i < cities.size(); i++) {
+            if (cities[i] == name)
+                return i;
+        }
+        return -1;
+    }
+
+    void addCity(string name) {
+        if (getCityIndex(name) != -1) {
+            cout << "City already exists.\n";
+            return;
+        }
+        cities.push_back(name);
+        list<pair<int, int>> tempList;
+        adjList.push_back(tempList);
+        cout << "City added successfully.\n";
+    }
+
+    void addFlight(string src, string dest, int cost) {
+        int srcIndex = getCityIndex(src);
+        int destIndex = getCityIndex(dest);
+
+        if (srcIndex == -1 || destIndex == -1) {
+            cout << "One or both cities not found.\n";
+            return;
+        }
+
+        pair<int, int> flight(destIndex, cost);
+        adjList[srcIndex].push_back(flight);
+        cout << "Flight added successfully.\n";
+    }
+
+    void display() {
+        cout << "\n--- Adjacency List ---\n";
+        for (int i = 0; i < cities.size(); i++) {
+            cout << cities[i] << " -> ";
+            list<pair<int, int>> currentList = adjList[i];
+            while (!currentList.empty()) {
+                pair<int, int> p = currentList.front();
+                cout << "(" << cities[p.first] << ", " << p.second << ") -> ";
+                currentList.pop_front();
+            }
+            cout << "NULL\n";
+        }
+    }
+
+    void checkConnection(string src, string dest) {
+        int srcIndex = getCityIndex(src);
+        int destIndex = getCityIndex(dest);
+
+        if (srcIndex == -1 || destIndex == -1) {
+            cout << "One or both cities not found.\n";
+            return;
+        }
+
+        list<pair<int, int>> currentList = adjList[srcIndex];
+        while (!currentList.empty()) {
+            pair<int, int> p = currentList.front();
+            if (p.first == destIndex) {
+                cout << "Flight exists from " << src << " to " << dest << " with cost " << p.second << ".\n";
+                return;
+            }
+            currentList.pop_front();
+        }
+
+        cout << "No direct flight from " << src << " to " << dest << ".\n";
+    }
+};
+
+int main() {
+    Graph g;
+    int choice;
+    string city1, city2;
+    int cost;
+
+    do {
+        cout << "\n--- Flight Management System ---\n";
+        cout << "1. Add City\n";
+        cout << "2. Add Flight Path\n";
+        cout << "3. Display Adjacency List\n";
+        cout << "4. Check if Cities are Connected\n";
+        cout << "5. Exit\n";
+        cout << "Enter your choice: ";
+        cin >> choice;
+        cin.ignore();
+
+        switch (choice) {
+        case 1:
+            cout << "Enter city name: ";
+            getline(cin, city1);
+            g.addCity(city1);
+            break;
+        case 2:
+            cout << "Enter source city: ";
+            getline(cin, city1);
+            cout << "Enter destination city: ";
+            getline(cin, city2);
+            cout << "Enter flight cost: ";
+            cin >> cost;
+            cin.ignore();
+            g.addFlight(city1, city2, cost);
+            break;
+        case 3:
+            g.display();
+            break;
+        case 4:
+            cout << "Enter source city: ";
+            getline(cin, city1);
+            cout << "Enter destination city: ";
+            getline(cin, city2);
+            g.checkConnection(city1, city2);
+            break;
+        case 5:
+            cout << "Exiting...\n";
+            break;
+        default:
+            cout << "Invalid choice. Try again.\n";
+        }
+    } while (choice != 5);
+
+    return 0;
+}
+/*Output:- 
+kkw@kkw-HP-Pro-Tower-280-G9-E-PCI-Desktop-PC:~$ g++ Assignment1.cpp
+kkw@kkw-HP-Pro-Tower-280-G9-E-PCI-Desktop-PC:~$ ./a.out
+
+--- Flight Management System ---
+1. Add City
+2. Add Flight Path
+3. Display Adjacency List
+4. Check if Cities are Connected
+5. Exit
+Enter your choice: 1
+Enter city name: Nashik
+City added successfully.
+
+--- Flight Management System ---
+1. Add City
+2. Add Flight Path
+3. Display Adjacency List
+4. Check if Cities are Connected
+5. Exit
+Enter your choice: 1
+Enter city name: Mumbai
+City added successfully.
+
+--- Flight Management System ---
+1. Add City
+2. Add Flight Path
+3. Display Adjacency List
+4. Check if Cities are Connected
+5. Exit
+Enter your choice: 1
+Enter city name: Pune
+City added successfully.
+
+--- Flight Management System ---
+1. Add City
+2. Add Flight Path
+3. Display Adjacency List
+4. Check if Cities are Connected
+5. Exit
+Enter your choice: 2
+Enter source city: Nashik
+Enter destination city: Mumbai
+Enter flight cost: 150
+Flight added successfully.
+
+--- Flight Management System ---
+1. Add City
+2. Add Flight Path
+3. Display Adjacency List
+4. Check if Cities are Connected
+5. Exit
+Enter your choice: 2
+Enter source city: Nashik
+Enter destination city: Pune
+Enter flight cost: 180
+Flight added successfully.
+
+--- Flight Management System ---
+1. Add City
+2. Add Flight Path
+3. Display Adjacency List
+4. Check if Cities are Connected
+5. Exit
+Enter your choice: 3
+
+--- Adjacency List ---
+Nashik -> (Mumbai, 150) -> (Pune, 180) -> NULL
+Mumbai -> NULL
+Pune -> NULL
+
+--- Flight Management System ---
+1. Add City
+2. Add Flight Path
+3. Display Adjacency List
+4. Check if Cities are Connected
+5. Exit
+Enter your choice: 2
+Enter source city: Mumabi
+Enter destination city: chennai
+Enter flight cost: 90
+One or both cities not found.
+
+--- Flight Management System ---
+1. Add City
+2. Add Flight Path
+3. Display Adjacency List
+4. Check if Cities are Connected
+5. Exit
+Enter your choice: 4
+Enter source city: Nashik
+Enter destination city: Pune
+Flight exists from Nashik to Pune with cost 180.
+
+--- Flight Management System ---
+1. Add City
+2. Add Flight Path
+3. Display Adjacency List
+4. Check if Cities are Connected
+5. Exit
+Enter your choice: 5
+Exiting...
+kkw@kkw-HP-Pro-Tower-280-G9-E-PCI-Desktop-PC:~$ 
+*/
+
+

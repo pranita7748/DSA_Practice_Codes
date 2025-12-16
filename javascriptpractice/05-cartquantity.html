@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<head>
+    <title>Variables</title>
+    <style>
+        
+    </style>
+</head>
+<body>
+    <button onclick="quantity()">Show Quantity</button>
+    <button onclick="addtocart()">Add to cart</button>
+    <button onclick="two()">+2</button>
+    <button onclick="three()">+3</button>
+    <button onclick="reset()">Reset Cart</button>
+    
+    <script>
+        let cartquantity=0;
+        function quantity(){
+            console.log(cartquantity);
+        }
+        function addtocart(){
+            console.log(cartquantity+=1);
+        }
+        function two(){
+            console.log(cartquantity+=2);
+        }
+        function three(){
+            console.log(cartquantity+=3);
+        }
+        function reset(){
+            console.log(cartquantity=0);
+        }
+       
+        
+       
+    </script>
+</body>
+</html>

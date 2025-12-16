@@ -1,0 +1,55 @@
+#include <iostream>
+#include <vector>
+#include <algorithm>
+using namespace std;
+
+struct Item {
+    int wt, ben, idx;
+    double ratio;
+};
+
+int main() {
+    int n, W;
+    cout << "Enter number of package types: ";
+    cin >> n;
+    cout << "Enter truck capacity: ";
+    cin >> W;
+
+    vector<Item> a(n);
+    for (int i = 0; i < n; i++) {
+        cout << "Package " << i+1 << " weight and benefit: ";
+        cin >> a[i].wt >> a[i].ben;
+        a[i].idx = i+1;
+        a[i].ratio = (double)a[i].ben / a[i].wt;
+    }
+
+    sort(a.begin(), a.end(), [](Item &x, Item &y){
+        return x.ratio > y.ratio; // greedy: highest benefit/weight first
+    });
+
+    double totalBenefit = 0.0;
+    double totalWeight = 0.0;
+
+    cout << "\nSelected Packages (with fractions):\n";
+
+    for (auto &it : a) {
+        if (W == 0) break;
+        if (it.wt <= W) {
+            cout << "Package " << it.idx << " -> fraction 1\n";
+            W -= it.wt;
+            totalWeight += it.wt;
+            totalBenefit += it.ben;
+        } else {
+            double frac = (double)W / it.wt;
+            cout << "Package " << it.idx << " -> fraction " << frac << "\n";
+            totalWeight += it.wt * frac;
+            totalBenefit += it.ben * frac;
+            W = 0;
+        }
+    }
+
+    cout << "\nTotal Truck Weight Used = " << totalWeight << endl;
+    cout << "Total Benefit Obtained = " << totalBenefit << endl;
+
+    return 0;
+}

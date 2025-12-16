@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<head>
+    <title>Document object model</title>
+    <style>
+        
+    </style>
+</head>
+<body>
+
+    <button>Hello</button>
+    <button class="jsbutton">secondbutton</button>
+    <script>
+        console.log(document.querySelector('button'));
+        document.querySelector('button').innerHTML='changed';
+        const buttonElement=document.querySelector('.jsbutton');
+        console.log(buttonElement);
+        /*console.log(document.title);
+        document.title='Good Job!!';
+        console.log(document.body);
+        console.log(document.body.innerHTML);
+       // document.body.innerHTML='Hello';
+       document.body.innerHTML='<button>GoodJOB</button>'; */
+       
+    </script>
+</body>

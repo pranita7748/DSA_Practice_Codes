@@ -1,0 +1,193 @@
+#include <iostream>
+using namespace std;
+
+struct Node {
+    int code, price, height;
+    Node *left, *right;
+    Node(int c, int p){
+        code = c; price = p;
+        height = 1;
+        left = right = NULL;
+    }
+};
+
+int h(Node* n){ return n ? n->height : 0; }
+int bf(Node* n){ return n ? h(n->left) - h(n->right) : 0; }
+int maxm(int a,int b){ return (a>b)?a:b; }
+
+// Rotations
+Node* rightRotate(Node* y){
+    Node* x = y->left;
+    Node* T = x->right;
+    x->right = y;
+    y->left = T;
+    y->height = 1 + maxm(h(y->left), h(y->right));
+    x->height = 1 + maxm(h(x->left), h(x->right));
+    return x;
+}
+Node* leftRotate(Node* x){
+    Node* y = x->right;
+    Node* T = y->left;
+    y->left = x;
+    x->right = T;
+    x->height = 1 + maxm(h(x->left), h(x->right));
+    y->height = 1 + maxm(h(y->left), h(y->right));
+    return y;
+}
+
+// Insert
+Node* insertNode(Node* r, int code, int price){
+    if(!r) return new Node(code, price);
+
+    if(code < r->code) r->left = insertNode(r->left, code, price);
+    else if(code > r->code) r->right = insertNode(r->right, code, price);
+    else return r;
+
+    r->height = 1 + maxm(h(r->left), h(r->right));
+
+    int bal = bf(r);
+
+    if(bal > 1 && code < r->left->code) return rightRotate(r);        // LL
+    if(bal < -1 && code > r->right->code) return leftRotate(r);       // RR
+    if(bal > 1 && code > r->left->code){                              // LR
+        r->left = leftRotate(r->left);
+        return rightRotate(r);
+    }
+    if(bal < -1 && code < r->right->code){                            // RL
+        r->right = rightRotate(r->right);
+        return leftRotate(r);
+    }
+
+    return r;
+}
+
+// Find min node
+Node* findMin(Node* r){
+    while(r->left) r = r->left;
+    return r;
+}
+
+// Delete
+Node* deleteNode(Node* r, int code){
+    if(!r) return r;
+
+    if(code < r->code) r->left = deleteNode(r->left, code);
+    else if(code > r->code) r->right = deleteNode(r->right, code);
+    else {
+        if(!r->left || !r->right){
+            Node* temp = r->left ? r->left : r->right;
+            if(!temp){
+                temp = r;
+                r = NULL;
+            } else *r = *temp;
+            delete temp;
+        } else {
+            Node* temp = findMin(r->right);
+            r->code = temp->code;
+            r->price = temp->price;
+            r->right = deleteNode(r->right, temp->code);
+        }
+    }
+
+    if(!r) return r;
+
+    r->height = 1 + maxm(h(r->left), h(r->right));
+
+    int bal = bf(r);
+
+    if(bal > 1 && bf(r->left) >= 0) return rightRotate(r);      
+    if(bal > 1 && bf(r->left) < 0){
+        r->left = leftRotate(r->left);
+        return rightRotate(r);
+    }
+    if(bal < -1 && bf(r->right) <= 0) return leftRotate(r);
+    if(bal < -1 && bf(r->right) > 0){
+        r->right = rightRotate(r->right);
+        return leftRotate(r);
+    }
+
+    return r;
+}
+
+// Search with comparisons
+Node* searchNode(Node* r, int code, int &cmp){
+    if(!r) return NULL;
+    cmp++;
+    if(code == r->code) return r;
+    if(code < r->code) return searchNode(r->left, code, cmp);
+    return searchNode(r->right, code, cmp);
+}
+
+// Inorder (sorted by product code)
+void inorder(Node* r){
+    if(!r) return;
+    inorder(r->left);
+    cout << r->code << " - Rs." << r->price << endl;
+    inorder(r->right);
+}
+
+// Show Balance Factors
+void showBF(Node* r){
+    if(!r) return;
+    showBF(r->left);
+    cout << "Code " << r->code << " BF=" << bf(r) << endl;
+    showBF(r->right);
+}
+
+int main(){
+    Node* root = NULL;
+
+    while(true){
+        cout << "\nMENU\n";
+        cout << "1. Insert product\n";
+        cout << "2. Search product\n";
+        cout << "3. Delete product\n";
+        cout << "4. Display sorted products\n";
+        cout << "5. Show height + balance factors\n";
+        cout << "6. Max comparisons for search\n";
+        cout << "7. Exit\n";
+        cout << "Enter choice: ";
+
+        int ch;
+        cin >> ch;
+
+        if(ch == 1){
+            int c,p;
+            cout<<"Code: "; cin>>c;
+            cout<<"Price: "; cin>>p;
+            root = insertNode(root, c, p);
+        }
+        else if(ch == 2){
+            int c,cmp=0;
+            cout<<"Enter code: ";
+            cin>>c;
+            Node* n = searchNode(root, c, cmp);
+            if(n) cout<<"Found: Rs."<<n->price<<"\n";
+            else  cout<<"Not found\n";
+            cout<<"Comparisons: "<<cmp<<"\n";
+        }
+        else if(ch == 3){
+            int c;
+            cout<<"Enter code to delete: ";
+            cin>>c;
+            root = deleteNode(root, c);
+        }
+        else if(ch == 4){
+            cout<<"Sorted Products:\n";
+            inorder(root);
+        }
+        else if(ch == 5){
+            cout<<"Height: "<<h(root)<<endl;
+            showBF(root);
+        }
+        else if(ch == 6){
+            cout<<"Max comparisons = height + 1 = "<<h(root)+1<<endl;
+        }
+        else if(ch == 7){
+            break;
+        }
+        else cout<<"Invalid choice\n";
+    }
+
+    return 0;
+}

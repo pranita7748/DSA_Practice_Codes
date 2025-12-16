@@ -1,0 +1,168 @@
+#include <iostream>
+#include <stack>
+#include <queue>
+#include <cctype>
+#include <string>
+using namespace std;
+
+struct Node {
+    char data;
+    Node *left, *right;
+    Node(char x) { data = x; left = right = NULL; }
+};
+
+// Build tree from postfix
+Node* buildTree(string s) {
+    stack<Node*> st;
+    for(char c : s) {
+        Node* n = new Node(c);
+        if (isalnum(c)) {
+            st.push(n);
+        } else {
+            Node *r = st.top(); st.pop();
+            Node *l = st.top(); st.pop();
+            n->left = l;
+            n->right = r;
+            st.push(n);
+        }
+    }
+    return st.top();
+}
+
+// Recursive traversals
+void preorder(Node* r){
+    if(!r) return;
+    cout<<r->data<<" ";
+    preorder(r->left);
+    preorder(r->right);
+}
+void inorder(Node* r){
+    if(!r) return;
+    inorder(r->left);
+    cout<<r->data<<" ";
+    inorder(r->right);
+}
+void postorder(Node* r){
+    if(!r) return;
+    postorder(r->left);
+    postorder(r->right);
+    cout<<r->data<<" ";
+}
+
+// Iterative traversals
+void preorderIter(Node* r){
+    if(!r) return;
+    stack<Node*> st; st.push(r);
+    while(!st.empty()){
+        Node* n = st.top(); st.pop();
+        cout<<n->data<<" ";
+        if(n->right) st.push(n->right);
+        if(n->left) st.push(n->left);
+    }
+}
+void inorderIter(Node* r){
+    stack<Node*> st;
+    Node* cur = r;
+    while(cur || !st.empty()){
+        while(cur){ st.push(cur); cur = cur->left; }
+        cur = st.top(); st.pop();
+        cout<<cur->data<<" ";
+        cur = cur->right;
+    }
+}
+void postorderIter(Node* r){
+    stack<Node*> s1, s2;
+    s1.push(r);
+    while(!s1.empty()){
+        Node* n = s1.top(); s1.pop();
+        s2.push(n);
+        if(n->left) s1.push(n->left);
+        if(n->right) s1.push(n->right);
+    }
+    while(!s2.empty()){
+        cout<<s2.top()->data<<" ";
+        s2.pop();
+    }
+}
+
+// Evaluate numeric postfix
+int eval(Node* r){
+    if(isdigit(r->data)) return r->data - '0';
+    int a = eval(r->left);
+    int b = eval(r->right);
+    switch(r->data){
+        case '+': return a+b;
+        case '-': return a-b;
+        case '*': return a*b;
+        case '/': return a/b;
+    }
+    return 0;
+}
+
+// Mirror
+void mirror(Node* r){
+    if(!r) return;
+    swap(r->left, r->right);
+    mirror(r->left);
+    mirror(r->right);
+}
+
+int main(){
+    Node* root = NULL;
+
+    while(true){
+        cout<<"\nMENU\n";
+        cout<<"1. Enter Postfix Expression\n";
+        cout<<"2. Recursive Traversals\n";
+        cout<<"3. Iterative Traversals\n";
+        cout<<"4. Evaluate (only numeric)\n";
+        cout<<"5. Show Prefix & Postfix\n";
+        cout<<"6. Mirror Tree Traversals\n";
+        cout<<"7. Exit\n";
+        cout<<"Enter choice: ";
+        
+        int ch; cin>>ch;
+
+        if(ch==1){
+            string pf;
+            cout<<"Enter postfix: ";
+            cin>>pf;
+            root = buildTree(pf);
+            cout<<"Tree built.\n";
+        }
+        else if(ch==2){
+            if(!root){ cout<<"Build tree first\n"; continue; }
+            cout<<"Preorder: "; preorder(root); cout<<"\n";
+            cout<<"Inorder:  "; inorder(root); cout<<"\n";
+            cout<<"Postorder:"; postorder(root); cout<<"\n";
+        }
+        else if(ch==3){
+            if(!root){ cout<<"Build tree first\n"; continue; }
+            cout<<"Preorder: "; preorderIter(root); cout<<"\n";
+            cout<<"Inorder:  "; inorderIter(root); cout<<"\n";
+            cout<<"Postorder:"; postorderIter(root); cout<<"\n";
+        }
+        else if(ch==4){
+            if(!root){ cout<<"Build tree first\n"; continue; }
+            cout<<"Value = "<<eval(root)<<"\n";
+        }
+        else if(ch==5){
+            if(!root){ cout<<"Build tree first\n"; continue; }
+            cout<<"Prefix:  "; preorder(root); cout<<"\n";
+            cout<<"Postfix: "; postorder(root); cout<<"\n";
+        }
+        else if(ch==6){
+            if(!root){ cout<<"Build tree first\n"; continue; }
+            mirror(root);
+            cout<<"Mirrored Preorder: "; preorder(root); cout<<"\n";
+            cout<<"Mirrored Inorder:  "; inorder(root); cout<<"\n";
+            cout<<"Mirrored Postorder:"; postorder(root); cout<<"\n";
+        }
+        else if(ch==7){
+            break;
+        }
+        else cout<<"Invalid choice\n";
+    }
+
+    return 0;
+}

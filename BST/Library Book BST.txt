@@ -1,0 +1,132 @@
+#include <iostream>
+using namespace std;
+
+struct Node {
+    int id;
+    Node *left, *right;
+    Node(int x) { id = x; left = right = NULL; }
+};
+
+// Insert book
+Node* insertNode(Node* r, int id) {
+    if (!r) return new Node(id);
+    if (id < r->id) r->left = insertNode(r->left, id);
+    else            r->right = insertNode(r->right, id);
+    return r;
+}
+
+// Find minimum
+Node* findMin(Node* r) {
+    while (r && r->left) r = r->left;
+    return r;
+}
+
+// Delete book
+Node* deleteNode(Node* r, int id) {
+    if (!r) return NULL;
+
+    if (id < r->id) r->left = deleteNode(r->left, id);
+    else if (id > r->id) r->right = deleteNode(r->right, id);
+    else {
+        if (!r->left && !r->right) {   // leaf
+            delete r;
+            return NULL;
+        }
+        else if (!r->left || !r->right) { // one child
+            Node* temp = r->left ? r->left : r->right;
+            delete r;
+            return temp;
+        }
+        else { // two children
+            Node* temp = findMin(r->right);
+            r->id = temp->id;
+            r->right = deleteNode(r->right, temp->id);
+        }
+    }
+    return r;
+}
+
+// Inorder (sorted)
+void inorder(Node* r) {
+    if (!r) return;
+    inorder(r->left);
+    cout << r->id << " ";
+    inorder(r->right);
+}
+
+// Count books
+int countNodes(Node* r) {
+    if (!r) return 0;
+    return 1 + countNodes(r->left) + countNodes(r->right);
+}
+
+// Find max
+Node* findMax(Node* r) {
+    while (r && r->right) r = r->right;
+    return r;
+}
+
+int main() {
+    Node* root = NULL;
+
+    while (true) {
+        cout << "\nMENU\n";
+        cout << "1. Insert new book\n";
+        cout << "2. Delete a book\n";
+        cout << "3. Find smallest and largest book ID\n";
+        cout << "4. Display all books (sorted)\n";
+        cout << "5. Count total books\n";
+        cout << "6. Exit\n";
+        cout << "Enter choice: ";
+
+        int ch;
+        cin >> ch;
+
+        if (ch == 1) {
+            int id;
+            cout << "Enter Book ID: ";
+            cin >> id;
+            root = insertNode(root, id);
+            cout << "Book added.\n";
+        }
+
+        else if (ch == 2) {
+            int id;
+            cout << "Enter Book ID to delete: ";
+            cin >> id;
+            root = deleteNode(root, id);
+            cout << "Book deleted (if existed).\n";
+        }
+
+        else if (ch == 3) {
+            if (!root) cout << "Catalog empty.\n";
+            else {
+                cout << "Smallest ID: " << findMin(root)->id << endl;
+                cout << "Largest ID : " << findMax(root)->id << endl;
+            }
+        }
+
+        else if (ch == 4) {
+            if (!root) cout << "Catalog empty.\n";
+            else {
+                cout << "Books in sorted order: ";
+                inorder(root);
+                cout << endl;
+            }
+        }
+
+        else if (ch == 5) {
+            cout << "Total books: " << countNodes(root) << endl;
+        }
+
+        else if (ch == 6) {
+            break;
+        }
+
+        else {
+            cout << "Invalid choice.\n";
+        }
+    }
+
+    return 0;
+}

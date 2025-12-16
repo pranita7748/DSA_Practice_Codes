@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<head>
+    <title>simple calculator</title>
+    <style>
+
+    </style>
+</head>
+<body>
+    <button onclick="addval('1')">1</button>
+    <button onclick="addval('2')">2</button>
+    <button onclick="addval('3')">3</button>
+    <button onclick="addval('+')">+</button>
+    <button onclick="calculate()">=</button>
+    <button onclick="clear()">clear</button>
+    <script>
+        let calculation=" ";
+        function addval(value){
+            calculation+=value;
+            console.log(calculation);
+        }
+
+        function calculate(){
+            calculation=eval(calculation);
+            console.log(calculation);
+        }
+
+        function clear(){
+            calculation=" ";
+            console.log("Cleared");
+        }
+    </script>
+</body>

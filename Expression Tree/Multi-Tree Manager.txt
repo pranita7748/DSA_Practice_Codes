@@ -1,0 +1,169 @@
+#include <iostream>
+#include <vector>
+#include <string>
+#include <cctype>
+using namespace std;
+
+struct Node {
+    char data;
+    Node *left, *right;
+    Node(char x){ data=x; left=right=NULL; }
+};
+
+// Build tree from prefix expression
+Node* build(string &s, int &i){
+    if(i >= s.size()) return NULL;
+    Node* n = new Node(s[i]);
+
+    if(isalnum(s[i])) return n;     // operand → leaf
+
+    i++;
+    n->left = build(s, i);
+    i++;
+    n->right = build(s, i);
+    return n;
+}
+
+// Traversals
+void preorder(Node* r){
+    if(!r) return;
+    cout<<r->data<<" ";
+    preorder(r->left);
+    preorder(r->right);
+}
+void inorder(Node* r){
+    if(!r) return;
+    inorder(r->left);
+    cout<<r->data<<" ";
+    inorder(r->right);
+}
+void postorder(Node* r){
+    if(!r) return;
+    postorder(r->left);
+    postorder(r->right);
+    cout<<r->data<<" ";
+}
+
+// Height of tree
+int height(Node* r){
+    if(!r) return -1;
+    return 1 + max(height(r->left), height(r->right));
+}
+
+// Count operators
+int countOps(Node* r){
+    if(!r) return 0;
+    int x = (!isalnum(r->data) ? 1 : 0);
+    return x + countOps(r->left) + countOps(r->right);
+}
+
+// Mirror
+void mirror(Node* r){
+    if(!r) return;
+    swap(r->left, r->right);
+    mirror(r->left);
+    mirror(r->right);
+}
+
+// Free tree
+void freeTree(Node* r){
+    if(!r) return;
+    freeTree(r->left);
+    freeTree(r->right);
+    delete r;
+}
+
+int main(){
+    vector<Node*> trees;
+    vector<string> expressions;
+
+    while(true){
+        cout<<"\nMENU\n";
+        cout<<"1. Enter prefix expression (create tree)\n";
+        cout<<"2. Display traversals of all trees\n";
+        cout<<"3. Compare heights of all trees\n";
+        cout<<"4. Find tree with maximum operators\n";
+        cout<<"5. Display mirror of all trees\n";
+        cout<<"6. Exit\n";
+        cout<<"Enter choice: ";
+
+        int ch;
+        cin >> ch;
+
+        if(ch == 1){
+            string s;
+            cout<<"Enter prefix expression: ";
+            cin >> s;
+
+            int i = 0;
+            Node* root = build(s, i);
+
+            trees.push_back(root);
+            expressions.push_back(s);
+
+            cout<<"Tree created.\n";
+        }
+
+        else if(ch == 2){
+            if(trees.empty()){ cout<<"No trees yet.\n"; continue; }
+            for(int i=0; i<trees.size(); i++){
+                cout<<"\nTree "<<i+1<<" ("<<expressions[i]<<"):\n";
+                cout<<"Preorder : "; preorder(trees[i]); cout<<"\n";
+                cout<<"Inorder  : "; inorder(trees[i]); cout<<"\n";
+                cout<<"Postorder: "; postorder(trees[i]); cout<<"\n";
+            }
+        }
+
+        else if(ch == 3){
+            if(trees.empty()){ cout<<"No trees yet.\n"; continue; }
+            cout<<"\nHeights:\n";
+            for(int i=0; i<trees.size(); i++){
+                cout<<"Tree "<<i+1<<" height = "<<height(trees[i])<<"\n";
+            }
+        }
+
+        else if(ch == 4){
+            if(trees.empty()){ cout<<"No trees yet.\n"; continue; }
+            int best = 0;
+            int mx = countOps(trees[0]);
+
+            for(int i=1; i<trees.size(); i++){
+                int c = countOps(trees[i]);
+                if(c > mx){
+                    mx = c;
+                    best = i;
+                }
+            }
+
+            cout<<"Tree with max operators: "<<best+1<<" ("<<expressions[best]<<")\n";
+            cout<<"Operators count = "<<mx<<"\n";
+        }
+
+        else if(ch == 5){
+            if(trees.empty()){ cout<<"No trees yet.\n"; continue; }
+            for(int i=0; i<trees.size(); i++){
+                cout<<"\nMirror of Tree "<<i+1<<":\n";
+                Node* temp = trees[i];
+                mirror(temp);
+
+                cout<<"Preorder : "; preorder(temp); cout<<"\n";
+                cout<<"Inorder  : "; inorder(temp); cout<<"\n";
+                cout<<"Postorder: "; postorder(temp); cout<<"\n";
+
+                // restore original by mirroring again
+                mirror(temp);
+            }
+        }
+
+        else if(ch == 6){
+            for(Node* r : trees) freeTree(r);
+            break;
+        }
+
+        else {
+            cout<<"Invalid choice\n";
+        }
+    }
+
+    return 0;
+}

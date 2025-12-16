@@ -1,0 +1,161 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+struct Node {
+    int roll;
+    string name;
+    Node *left, *right;
+    Node(int r, string n) {
+        roll = r;
+        name = n;
+        left = right = NULL;
+    }
+};
+
+// Insert
+Node* insertNode(Node* r, int roll, string name) {
+    if (!r) return new Node(roll, name);
+    if (roll < r->roll) r->left = insertNode(r->left, roll, name);
+    else                r->right = insertNode(r->right, roll, name);
+    return r;
+}
+
+// Search
+Node* searchNode(Node* r, int roll) {
+    if (!r || r->roll == roll) return r;
+    if (roll < r->roll) return searchNode(r->left, roll);
+    return searchNode(r->right, roll);
+}
+
+// Find minimum node
+Node* findMin(Node* r) {
+    while (r && r->left) r = r->left;
+    return r;
+}
+
+// Delete
+Node* deleteNode(Node* r, int roll) {
+    if (!r) return NULL;
+
+    if (roll < r->roll) r->left = deleteNode(r->left, roll);
+    else if (roll > r->roll) r->right = deleteNode(r->right, roll);
+    else {
+        if (!r->left && !r->right) {
+            delete r;
+            return NULL;
+        }
+        else if (!r->left || !r->right) {
+            Node* temp = r->left ? r->left : r->right;
+            delete r;
+            return temp;
+        }
+        else {
+            Node* temp = findMin(r->right);
+            r->roll = temp->roll;
+            r->name = temp->name;
+            r->right = deleteNode(r->right, temp->roll);
+        }
+    }
+    return r;
+}
+
+// Ascending order
+void inorderAsc(Node* r) {
+    if (!r) return;
+    inorderAsc(r->left);
+    cout << r->roll << " - " << r->name << endl;
+    inorderAsc(r->right);
+}
+
+// Descending order
+void inorderDesc(Node* r) {
+    if (!r) return;
+    inorderDesc(r->right);
+    cout << r->roll << " - " << r->name << endl;
+    inorderDesc(r->left);
+}
+
+// Count nodes
+int countNodes(Node* r) {
+    if (!r) return 0;
+    return 1 + countNodes(r->left) + countNodes(r->right);
+}
+
+// Height
+int height(Node* r) {
+    if (!r) return -1;
+    int h1 = height(r->left);
+    int h2 = height(r->right);
+    return 1 + (h1 > h2 ? h1 : h2);
+}
+
+int main() {
+    Node* root = NULL;
+
+    while (true) {
+        cout << "\nMENU\n";
+        cout << "1. Insert student\n";
+        cout << "2. Delete student\n";
+        cout << "3. Search student\n";
+        cout << "4. Display in ascending order\n";
+        cout << "5. Display in descending order\n";
+        cout << "6. Height and total nodes\n";
+        cout << "7. Exit\n";
+        cout << "Enter choice: ";
+
+        int ch;
+        cin >> ch;
+
+        if (ch == 1) {
+            int roll;
+            string name;
+            cout << "Enter roll number: ";
+            cin >> roll;
+            cout << "Enter name: ";
+            cin >> name;
+            root = insertNode(root, roll, name);
+            cout << "Record inserted.\n";
+        }
+
+        else if (ch == 2) {
+            int roll;
+            cout << "Enter roll number to delete: ";
+            cin >> roll;
+            root = deleteNode(root, roll);
+            cout << "Record deleted (if existed).\n";
+        }
+
+        else if (ch == 3) {
+            int roll;
+            cout << "Enter roll number to search: ";
+            cin >> roll;
+            Node* s = searchNode(root, roll);
+            if (s) cout << "Found: " << s->roll << " - " << s->name << endl;
+            else   cout << "Not found.\n";
+        }
+
+        else if (ch == 4) {
+            if (!root) cout << "Tree empty.\n";
+            else inorderAsc(root);
+        }
+
+        else if (ch == 5) {
+            if (!root) cout << "Tree empty.\n";
+            else inorderDesc(root);
+        }
+
+        else if (ch == 6) {
+            cout << "Total nodes: " << countNodes(root) << endl;
+            cout << "Height: " << height(root) << endl;
+        }
+
+        else if (ch == 7) {
+            break;
+        }
+
+        else cout << "Invalid choice.\n";
+    }
+
+    return 0;
+}

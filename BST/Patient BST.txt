@@ -1,0 +1,133 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+struct Node {
+    int id;
+    string name;
+    Node *left, *right;
+    Node(int i, string n) {
+        id = i;
+        name = n;
+        left = right = NULL;
+    }
+};
+
+// Insert
+Node* insertNode(Node* r, int id, string name) {
+    if(!r) return new Node(id, name);
+    if(id < r->id) r->left  = insertNode(r->left, id, name);
+    else           r->right = insertNode(r->right, id, name);
+    return r;
+}
+
+// Search
+Node* searchNode(Node* r, int id) {
+    if(!r || r->id == id) return r;
+    if(id < r->id) return searchNode(r->left, id);
+    return searchNode(r->right, id);
+}
+
+// Inorder (sorted)
+void inorder(Node* r) {
+    if(!r) return;
+    inorder(r->left);
+    cout << r->id << " - " << r->name << endl;
+    inorder(r->right);
+}
+
+// Min node
+Node* findMin(Node* r) {
+    while(r && r->left) r = r->left;
+    return r;
+}
+
+// Max node
+Node* findMax(Node* r) {
+    while(r && r->right) r = r->right;
+    return r;
+}
+
+// Count nodes + leaf nodes
+void countNodes(Node* r, int &total, int &leaf) {
+    if(!r) return;
+    total++;
+    if(!r->left && !r->right) leaf++;
+    countNodes(r->left, total, leaf);
+    countNodes(r->right, total, leaf);
+}
+
+// Height
+int height(Node* r) {
+    if(!r) return -1;
+    int h1 = height(r->left);
+    int h2 = height(r->right);
+    return 1 + (h1 > h2 ? h1 : h2);
+}
+
+int main() {
+    Node* root = NULL;
+
+    while(true) {
+        cout << "\nMENU\n";
+        cout << "1. Insert new patient\n";
+        cout << "2. Search patient by ID\n";
+        cout << "3. Display all patients (inorder)\n";
+        cout << "4. Find Min and Max patient ID\n";
+        cout << "5. Count nodes, leaf nodes, height\n";
+        cout << "6. Exit\n";
+        cout << "Enter choice: ";
+
+        int ch;
+        cin >> ch;
+
+        if(ch == 1) {
+            int id;
+            string name;
+            cout << "Enter Patient ID: ";
+            cin >> id;
+            cout << "Enter Patient Name: ";
+            cin >> name;
+            root = insertNode(root, id, name);
+            cout << "Record inserted.\n";
+        }
+
+        else if(ch == 2) {
+            int id;
+            cout << "Enter ID to search: ";
+            cin >> id;
+            Node* p = searchNode(root, id);
+            if(p) cout << "Found: " << p->id << " - " << p->name << endl;
+            else  cout << "Patient not found.\n";
+        }
+
+        else if(ch == 3) {
+            if(!root) cout << "No records.\n";
+            else inorder(root);
+        }
+
+        else if(ch == 4) {
+            if(!root) cout << "Tree empty.\n";
+            else {
+                cout << "Min ID: " << findMin(root)->id << endl;
+                cout << "Max ID: " << findMax(root)->id << endl;
+            }
+        }
+
+        else if(ch == 5) {
+            int total = 0, leaf = 0;
+            countNodes(root, total, leaf);
+            cout << "Total nodes: " << total << endl;
+            cout << "Leaf nodes: " << leaf << endl;
+            cout << "Height: " << height(root) << endl;
+        }
+
+        else if(ch == 6) {
+            break;
+        }
+
+        else cout << "Invalid choice.\n";
+    }
+
+    return 0;
+}

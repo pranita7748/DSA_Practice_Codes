@@ -1,0 +1,59 @@
+#include <iostream>
+#include <vector>
+using namespace std;
+
+int main() {
+    int n;
+    long long B;
+    cout << "Enter number of projects: ";
+    cin >> n;
+    cout << "Enter budget B: ";
+    cin >> B;
+
+    vector<int> cost(n+1), profit(n+1);
+    for (int i = 1; i <= n; ++i) {
+        cout << "Project " << i << " cost and profit: ";
+        cin >> cost[i] >> profit[i];
+    }
+
+    // DP table: dp[i][w] = max profit using first i projects with budget w
+    vector<vector<long long>> dp(n+1, vector<long long>(B+1, 0));
+
+    for (int i = 1; i <= n; ++i) {
+        for (int w = 0; w <= B; ++w) {
+            dp[i][w] = dp[i-1][w]; // don't take i
+            if (cost[i] <= w) {
+                long long take = dp[i-1][w - cost[i]] + profit[i];
+                if (take > dp[i][w]) dp[i][w] = take;
+            }
+        }
+    }
+
+    long long maxProfit = dp[n][B];
+
+    // reconstruct chosen projects
+    vector<int> chosen;
+    int w = (int)B;
+    for (int i = n; i >= 1; --i) {
+        if (dp[i][w] != dp[i-1][w]) {
+            chosen.push_back(i);
+            w -= cost[i];
+        }
+    }
+
+    // compute total cost of chosen
+    long long totalCost = 0;
+    for (int idx : chosen) totalCost += cost[idx];
+
+    // output
+    cout << "\nSelected projects (indices): ";
+    if (chosen.empty()) cout << "None";
+    else {
+        for (int i = (int)chosen.size()-1; i >= 0; --i) // print in original order
+            cout << chosen[i] << (i==0? "": " ");
+    }
+    cout << "\nTotal cost = " << totalCost << "\n";
+    cout << "Total profit = " << maxProfit << "\n";
+
+    return 0;
+}

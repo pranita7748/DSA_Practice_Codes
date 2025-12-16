@@ -1,0 +1,118 @@
+
+#include <iostream>
+#include <stack>
+#include <string>
+using namespace std;
+
+struct Node {
+    char data;
+    Node *left, *right;
+    Node(char c) : data(c), left(NULL), right(NULL) {}
+};
+
+// Function to create expression tree from prefix
+Node* constructTree(string prefix) {
+    stack<Node*> st;
+    for (int i = prefix.size() - 1; i >= 0; i--) {
+        char c = prefix[i];
+        Node* node = new Node(c);
+        if (isalnum(c)) st.push(node);
+        else {
+            node->left = st.top(); st.pop();
+            node->right = st.top(); st.pop();
+            st.push(node);
+        }
+    }
+    return st.top();
+}
+
+// Recursive traversals
+void inorder(Node* r)  { if (!r) return; inorder(r->left); cout << r->data; inorder(r->right); }
+void preorder(Node* r) { if (!r) return; cout << r->data; preorder(r->left); preorder(r->right); }
+void postorder(Node* r){ if (!r) return; postorder(r->left); postorder(r->right); cout << r->data; }
+
+// Non-recursive traversals
+void inorderNR(Node* root) {
+    stack<Node*> st; Node* curr = root;
+    while (curr || !st.empty()) {
+        while (curr) { st.push(curr); curr = curr->left; }
+        curr = st.top(); st.pop();
+        cout << curr->data;
+        curr = curr->right;
+    }
+}
+
+void preorderNR(Node* root) {
+    if (!root) return;
+    stack<Node*> st; st.push(root);
+    while (!st.empty()) {
+        Node* n = st.top(); st.pop();
+        cout << n->data;
+        if (n->right) st.push(n->right);
+        if (n->left)  st.push(n->left);
+    }
+}
+
+void postorderNR(Node* root) {
+    if (!root) return;
+    stack<Node*> s1, s2;
+    s1.push(root);
+    while (!s1.empty()) {
+        Node* n = s1.top(); s1.pop();
+        s2.push(n);
+        if (n->left) s1.push(n->left);
+        if (n->right) s1.push(n->right);
+    }
+    while (!s2.empty()) { cout << s2.top()->data; s2.pop(); }
+}
+
+// Mirror the tree
+void mirror(Node* root) {
+    if (!root) return;
+    mirror(root->left);
+    mirror(root->right);
+    swap(root->left, root->right);
+}
+
+int main() {
+    string prefix;
+    cout << "Enter prefix expression: ";
+    cin >> prefix;
+    Node* root = constructTree(prefix);
+    int ch;
+    do {
+        cout << "\n--- MENU ---";
+        cout << "\n1. Recursive Traversals";
+        cout << "\n2. Non-Recursive Traversals";
+        cout << "\n3. Mirror the Tree";
+        cout << "\n4. Exit\nEnter choice: ";
+        cin >> ch;
+        switch (ch) {
+            case 1:
+                cout << "Inorder: "; inorder(root);
+                cout << "\nPreorder: "; preorder(root);
+                cout << "\nPostorder: "; postorder(root);
+                break;
+            case 2:
+                cout << "Inorder (NR): "; inorderNR(root);
+                cout << "\nPreorder (NR): "; preorderNR(root);
+                cout << "\nPostorder (NR): "; postorderNR(root);
+                break;
+            case 3:
+                mirror(root);
+                cout << "Tree mirrored successfully!\n";
+                break;
+        }
+    } while (ch != 4);
+    return 0;
+}
+
+
+
+
+
+
+
+
+
+

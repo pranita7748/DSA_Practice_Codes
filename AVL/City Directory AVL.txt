@@ -1,0 +1,207 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+int rotationCount = 0;
+
+struct Node {
+    string name;
+    int population;
+    int height;
+    Node *left, *right;
+
+    Node(string n, int p){
+        name = n;
+        population = p;
+        height = 1;
+        left = right = NULL;
+    }
+};
+
+int h(Node* n){ return n ? n->height : 0; }
+int bf(Node* n){ return n ? h(n->left) - h(n->right) : 0; }
+int maxm(int a,int b){ return (a>b)?a:b; }
+
+// Right Rotate
+Node* rightRotate(Node* y){
+    rotationCount++;
+    Node* x = y->left;
+    Node* T = x->right;
+    x->right = y;
+    y->left = T;
+    y->height = 1 + maxm(h(y->left), h(y->right));
+    x->height = 1 + maxm(h(x->left), h(x->right));
+    return x;
+}
+
+// Left Rotate
+Node* leftRotate(Node* x){
+    rotationCount++;
+    Node* y = x->right;
+    Node* T = y->left;
+    y->left = x;
+    x->right = T;
+    x->height = 1 + maxm(h(x->left), h(x->right));
+    y->height = 1 + maxm(h(y->left), h(y->right));
+    return y;
+}
+
+// Insert
+Node* insertNode(Node* r, string name, int pop){
+    if(!r) return new Node(name, pop);
+
+    if(name < r->name) r->left = insertNode(r->left, name, pop);
+    else if(name > r->name) r->right = insertNode(r->right, name, pop);
+    else return r;
+
+    r->height = 1 + maxm(h(r->left), h(r->right));
+
+    int bal = bf(r);
+
+    if(bal > 1 && name < r->left->name) return rightRotate(r);          // LL
+    if(bal < -1 && name > r->right->name) return leftRotate(r);         // RR
+    if(bal > 1 && name > r->left->name){                                 // LR
+        r->left = leftRotate(r->left);
+        return rightRotate(r);
+    }
+    if(bal < -1 && name < r->right->name){                               // RL
+        r->right = rightRotate(r->right);
+        return leftRotate(r);
+    }
+
+    return r;
+}
+
+// Find min for deletion
+Node* findMin(Node* r){
+    while(r->left) r = r->left;
+    return r;
+}
+
+// Delete
+Node* deleteNode(Node* r, string name){
+    if(!r) return r;
+
+    if(name < r->name) r->left = deleteNode(r->left, name);
+    else if(name > r->name) r->right = deleteNode(r->right, name);
+    else {
+        if(!r->left || !r->right){
+            Node* temp = r->left ? r->left : r->right;
+            if(!temp){
+                delete r;
+                return NULL;
+            }
+            *r = *temp;
+            delete temp;
+        }
+        else {
+            Node* temp = findMin(r->right);
+            r->name = temp->name;
+            r->population = temp->population;
+            r->right = deleteNode(r->right, temp->name);
+        }
+    }
+
+    if(!r) return r;
+
+    r->height = 1 + maxm(h(r->left), h(r->right));
+
+    int bal = bf(r);
+
+    if(bal > 1 && bf(r->left) >= 0) return rightRotate(r);
+    if(bal > 1 && bf(r->left) < 0){
+        r->left = leftRotate(r->left);
+        return rightRotate(r);
+    }
+    if(bal < -1 && bf(r->right) <= 0) return leftRotate(r);
+    if(bal < -1 && bf(r->right) > 0){
+        r->right = rightRotate(r->right);
+        return leftRotate(r);
+    }
+
+    return r;
+}
+
+// Search
+Node* searchNode(Node* r, string name, int &cmp){
+    if(!r) return NULL;
+    cmp++;
+    if(name == r->name) return r;
+    if(name < r->name) return searchNode(r->left, name, cmp);
+    return searchNode(r->right, name, cmp);
+}
+
+// Ascending
+void inorderAsc(Node* r){
+    if(!r) return;
+    inorderAsc(r->left);
+    cout<<r->name<<" - "<<r->population<<endl;
+    inorderAsc(r->right);
+}
+
+// Descending
+void inorderDesc(Node* r){
+    if(!r) return;
+    inorderDesc(r->right);
+    cout<<r->name<<" - "<<r->population<<endl;
+    inorderDesc(r->left);
+}
+
+int main(){
+    Node* root = NULL;
+
+    while(true){
+        cout<<"\nMENU\n";
+        cout<<"1. Insert city\n";
+        cout<<"2. Search city\n";
+        cout<<"3. Delete city\n";
+        cout<<"4. Display ascending/descending\n";
+        cout<<"5. Show max depth\n";
+        cout<<"6. Show rotation count\n";
+        cout<<"7. Exit\n";
+        cout<<"Enter choice: ";
+
+        int ch;
+        cin>>ch;
+
+        if(ch == 1){
+            string name; int pop;
+            cout<<"City: "; cin>>name;
+            cout<<"Population: "; cin>>pop;
+            root = insertNode(root, name, pop);
+        }
+        else if(ch == 2){
+            string name; int cmp=0;
+            cout<<"City: "; cin>>name;
+            Node* res = searchNode(root, name, cmp);
+            if(res) cout<<"Found: "<<res->name<<" - "<<res->population<<"\n";
+            else    cout<<"Not found\n";
+            cout<<"Comparisons: "<<cmp<<"\n";
+        }
+        else if(ch == 3){
+            string name;
+            cout<<"City to delete: ";
+            cin>>name;
+            root = deleteNode(root, name);
+        }
+        else if(ch == 4){
+            int o;
+            cout<<"1. Ascending\n2. Descending\nEnter: ";
+            cin>>o;
+            if(o==1) inorderAsc(root);
+            else inorderDesc(root);
+        }
+        else if(ch == 5){
+            cout<<"Max depth: "<<h(root)<<endl;
+        }
+        else if(ch == 6){
+            cout<<"Rotations performed: "<<rotationCount<<endl;
+        }
+        else if(ch == 7){
+            break;
+        }
+        else cout<<"Invalid choice\n";
+    }
+
+    return 0;
+}

@@ -1,0 +1,105 @@
+#include <iostream>
+#include <queue>
+#include <vector>
+#include <unordered_map>
+#include <algorithm>
+using namespace std;
+
+using MaxPQ = priority_queue<int>;
+using MinPQ = priority_queue<int, vector<int>, greater<int>>;
+
+void cleanMax(MaxPQ &maxH, unordered_map<int,int> &freq) {
+    while (!maxH.empty()) {
+        int v = maxH.top();
+        if (freq[v] > 0) break;
+        maxH.pop(); // stale
+    }
+}
+void cleanMin(MinPQ &minH, unordered_map<int,int> &freq) {
+    while (!minH.empty()) {
+        int v = minH.top();
+        if (freq[v] > 0) break;
+        minH.pop(); // stale
+    }
+}
+
+int main() {
+    MaxPQ maxH;
+    MinPQ minH;
+    unordered_map<int,int> freq; // active counts
+
+    while (true) {
+        cout << "\nMENU\n";
+        cout << "1. Insert daily stock price\n";
+        cout << "2. Display maximum price\n";
+        cout << "3. Display minimum price\n";
+        cout << "4. Delete topmost (maximum) price\n";
+        cout << "5. Display all prices (ascending / descending)\n";
+        cout << "6. Exit\n";
+        cout << "Enter choice: ";
+
+        int ch; if (!(cin >> ch)) return 0;
+
+        if (ch == 1) {
+            int p; cout << "Enter price: "; cin >> p;
+            maxH.push(p);
+            minH.push(p);
+            freq[p] += 1;
+            cout << "Inserted " << p << ".\n";
+        }
+        else if (ch == 2) {
+            cleanMax(maxH, freq);
+            if (maxH.empty()) cout << "No prices available.\n";
+            else cout << "Maximum price = " << maxH.top() << "\n";
+        }
+        else if (ch == 3) {
+            cleanMin(minH, freq);
+            if (minH.empty()) cout << "No prices available.\n";
+            else cout << "Minimum price = " << minH.top() << "\n";
+        }
+        else if (ch == 4) { // remove max
+            cleanMax(maxH, freq);
+            if (maxH.empty()) {
+                cout << "No prices to delete.\n";
+            } else {
+                int v = maxH.top(); maxH.pop();
+                freq[v] -= 1;
+                cout << "Removed maximum price " << v << "\n";
+            }
+        }
+        else if (ch == 5) {
+            // build flat list from freq
+            vector<int> all;
+            for (auto &p : freq) {
+                int val = p.first, cnt = p.second;
+                for (int i = 0; i < cnt; ++i) all.push_back(val);
+            }
+            if (all.empty()) {
+                cout << "No prices to display.\n";
+            } else {
+                int op;
+                cout << "1. Ascending\n2. Descending\nEnter: ";
+                cin >> op;
+                if (op == 1) {
+                    sort(all.begin(), all.end());
+                    cout << "Prices (ascending): ";
+                    for (int x : all) cout << x << " ";
+                    cout << "\n";
+                } else {
+                    sort(all.begin(), all.end(), greater<int>());
+                    cout << "Prices (descending): ";
+                    for (int x : all) cout << x << " ";
+                    cout << "\n";
+                }
+            }
+        }
+        else if (ch == 6) {
+            break;
+        }
+        else {
+            cout << "Invalid choice.\n";
+        }
+    }
+
+    return 0;
+}

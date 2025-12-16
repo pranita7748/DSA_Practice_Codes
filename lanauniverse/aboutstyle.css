@@ -1,0 +1,153 @@
+
+body {
+    margin: 0;
+    padding: 0;
+    background: #E7D2B9; /* warm vintage beige */
+    font-family: "Georgia", serif;
+    color: #3b2a20;
+}
+
+
+nav {
+    background: #2a140d;
+    padding: 15px 0;
+    width: 100%;
+    text-decoration: none;
+    
+}
+
+nav ul {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+nav a {
+    text-decoration: none;
+    color: #f0d3b7;
+    font-size: 16px;
+    letter-spacing: 1px;
+    transition: 0.3s;
+}
+
+nav a:hover {
+    color: #ffffff;
+}
+
+
+
+.about-lana {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 60px;
+    gap: 40px;
+}
+
+
+.about-left {
+    width: 60%;
+}
+
+
+.about-right {
+    width: 35%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+
+.tagline {
+    font-size: 66px;
+    font-weight: 600;
+    margin-bottom: 25px;
+    line-height: 1.2;
+}
+
+.about-title {
+    font-size: 36px;
+    margin-top: 90px;
+    margin-bottom: 10px;
+    color: #3b1f14;
+}
+
+.about-text {
+    font-size: 18px;
+    line-height: 1.7;
+    margin-bottom: 20px;
+}
+
+
+.polaroid-stack {
+    position: relative;
+    margin: 30px 0 50px 0;
+}
+
+.polaroid {
+    width: 230px;
+    height: auto;
+    padding: 12px;
+    background: #fdf8f2;
+    box-shadow: 2px 4px 10px rgba(0,0,0,0.2);
+    transform: rotate(-4deg);
+    border: 1px solid #ddd;
+}
+
+.polaroid img {
+    width: 100%;
+    display: block;
+}
+
+.polaroid-2 {
+    position: absolute;
+    top: 40px;
+    left: 160px;
+    transform: rotate(6deg);
+}
+
+
+.lana-quote {
+    font-style: italic;
+    font-size: 24px;
+    text-align: center;
+    margin-bottom: 40px;
+    padding: 20px;
+    color: #3b1f14;
+    border-left: 4px solid #3b1f14;
+}
+
+
+.portrait-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+    width: 100%;
+}
+
+.portrait-grid img {
+    width: 100%;
+    border-radius: 8px;
+    filter: sepia(30%) contrast(90%);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+}
+
+
+@media (max-width: 900px) {
+    .about-lana {
+        flex-direction: column;
+        padding: 30px;
+    }
+
+    .about-left, .about-right {
+        width: 100%;
+    }
+
+    .polaroid-2 {
+        left: 110px;
+        top: 30px;
+    }
+}

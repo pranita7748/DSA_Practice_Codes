@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lana Universe</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: "Georgia", serif;
+            background: #f7e9d4;
+            color: #4b2e17;
+        }
+
+        .dark {
+            background: #111;
+            color: #eee;
+        }
+
+        header {
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 18px;
+        }
+
+        header a {
+            margin-left: 20px;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .hero {
+            height: 480px;
+            background-image: url('https://images.unsplash.com/photo-1503023345310-bd7c1de61c7d?w=1600');
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            display: flex;
+            align-items: center;
+            padding-left: 50px;
+            color: white;
+        }
+
+        .overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.45);
+        }
+
+        .hero-content {
+            position: relative;
+        }
+
+        h1 {
+            font-size: 60px;
+            margin: 0;
+            line-height: 1;
+        }
+
+        .section-title {
+            font-size: 32px;
+            margin: 40px 0 20px 40px;
+        }
+
+        .albums {
+            display: flex;
+            gap: 20px;
+            padding: 0 40px;
+            flex-wrap: wrap;
+        }
+
+        .album {
+            width: 260px;
+            background: rgba(255,255,255,0.5);
+            border-radius: 10px;
+            padding: 15px;
+            backdrop-filter: blur(4px);
+        }
+
+        .album img {
+            width: 100%;
+            border-radius: 8px;
+        }
+
+        .album button {
+            margin-top: 10px;
+            padding: 8px 12px;
+            border: none;
+            background: #b78a51;
+            color: white;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        /* Lyrics section */
+        .lyrics-box {
+            margin: 40px;
+            padding: 20px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.5);
+        }
+
+        .lyrics-btn {
+            padding: 10px 16px;
+            background: #b78a51;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+
+        /* Moodboard */
+        .moodboard {
+            margin: 40px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .moodboard div {
+            height: 90px;
+            background-size: cover;
+            border-radius: 8px;
+        }
+
+        /* Theme switch */
+        .theme-btn {
+            margin-left: 40px;
+            padding: 10px 16px;
+            background: black;
+            color: white;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <header>
+        <div><b>LANA UNIVERSE</b></div>
+        <nav>
+            <a>Home</a>
+            <a>Music</a>
+            <a>About</a>
+            <a>News</a>
+            <a>Art</a>
+        </nav>
+    </header>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="overlay"></div>
+        <div class="hero-content">
+            <p>Welcome to the</p>
+            <h1>LANA<br>UNIVERSE</h1>
+            <p>A nostalgic fan-made homepage</p>
+            <br>
+            <button class="theme-btn" onclick="toggleTheme()">Switch Theme</button>
+        </div>
+    </section>
+
+    <!-- ALBUMS -->
+    <h2 class="section-title">Albums & Songs</h2>
+
+    <div class="albums">
+
+        <div class="album">
+            <img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=800">
+            <h3>Born To Die (2012)</h3>
+            <p>• Video Games<br>• Blue Jeans<br>• Summertime Sadness</p>
+            <button>Listen</button>
+        </div>
+
+        <div class="album">
+            <img src="https://images.unsplash.com/photo-1504198453319-5ce911bafcde?w=800">
+            <h3>Ultraviolence (2014)</h3>
+            <p>• West Coast<br>• Brooklyn Baby<br>• Shades of Cool</p>
+            <button>Listen</button>
+        </div>
+
+        <div class="album">
+            <img src="https://images.unsplash.com/photo-1491553895911-0055eca6402d?w=800">
+            <h3>NFR! (2019)</h3>
+            <p>• Venice Bitch<br>• Mariners Apartment Complex<br>• Cinnamon Girl</p>
+            <button>Listen</button>
+        </div>
+
+        <div class="album">
+            <img src="https://images.unsplash.com/photo-1501973801540-537f08ccae7b?w=800">
+            <h3>Ocean Blvd (2023)</h3>
+            <p>• The Grants<br>• A&W<br>• Kintsugi</p>
+            <button>Listen</button>
+        </div>
+
+    </div>
+
+    <!-- LYRICS -->
+    <div class="lyrics-box">
+        <h2>Lyrics Corner</h2>
+        <p id="lyric">"Will you still love me when I'm no longer young and beautiful?"</p>
+
+        <button class="lyrics-btn" onclick="newLyric()">Generate Lana Vibes</button>
+    </div>
+
+    <!-- MOODBOARD -->
+    <h2 class="section-title">Moodboard</h2>
+
+    <div class="moodboard">
+        <div style="background-image:url('https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=600')"></div>
+        <div style="background-image:url('https://images.unsplash.com/photo-1503264116251-35a269479413?w=600')"></div>
+        <div style="background-image:url('https://images.unsplash.com/photo-1496307042754-b4aa456c4a2d?w=600')"></div>
+        <div style="background-image:url('https://images.unsplash.com/photo-1493815793585-d3a2f7d3a4d7?w=600')"></div>
+    </div>
+
+    <script>
+        // Lyrics data
+        const lyrics = [
+            "Will you still love me when I'm no longer young and beautiful?",
+            "I got my red dress on tonight, dancing in the dark in the pale moonlight.",
+            "Heaven is a place on earth with you.",
+            "We were born to die.",
+            "I was born to be the other woman."
+        ];
+
+        function newLyric() {
+            const random = Math.floor(Math.random() * lyrics.length);
+            document.getElementById("lyric").innerText = `"${lyrics[random]}"`;
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle("dark");
+        }
+    </script>
+
+</body>
+</html>

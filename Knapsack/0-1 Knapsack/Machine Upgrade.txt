@@ -1,0 +1,56 @@
+#include <iostream>
+#include <vector>
+using namespace std;
+
+int main() {
+    int n;
+    long long B;
+    cout << "Enter number of possible upgrades: ";
+    cin >> n;
+    cout << "Enter total upgrade budget B: ";
+    cin >> B;
+
+    vector<int> cost(n+1), gain(n+1);
+    for (int i = 1; i <= n; i++) {
+        cout << "Upgrade " << i << " cost and performance gain: ";
+        cin >> cost[i] >> gain[i];
+    }
+
+    vector<vector<long long>> dp(n+1, vector<long long>(B+1, 0));
+
+    for (int i = 1; i <= n; i++) {
+        for (int w = 0; w <= B; w++) {
+            dp[i][w] = dp[i-1][w];
+            if (cost[i] <= w) {
+                long long val = dp[i-1][w - cost[i]] + gain[i];
+                if (val > dp[i][w]) dp[i][w] = val;
+            }
+        }
+    }
+
+    long long maxGain = dp[n][B];
+
+    vector<int> chosen;
+    int w = B;
+    for (int i = n; i >= 1; i--) {
+        if (dp[i][w] != dp[i-1][w]) {
+            chosen.push_back(i);
+            w -= cost[i];
+        }
+    }
+
+    long long totalCost = 0;
+    for (int idx : chosen) totalCost += cost[idx];
+
+    cout << "\nMachines selected for upgrade: ";
+    if (chosen.empty()) cout << "None";
+    else {
+        for (int i = chosen.size() - 1; i >= 0; i--)
+            cout << chosen[i] << " ";
+    }
+
+    cout << "\nTotal investment made = " << totalCost << endl;
+    cout << "Maximum performance gain obtained = " << maxGain << endl;
+
+    return 0;
+}

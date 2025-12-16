@@ -1,0 +1,112 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+struct Node {
+    string t;
+    Node *L, *R;
+    Node(string x) { t = x; L = R = NULL; }
+};
+
+// Build from prefix
+Node* build(string s, int &i) {
+    if (i >= s.size()) return NULL;
+    string x(1, s[i]);
+    Node* n = new Node(x);
+
+    // operand → return directly
+    if (isalnum(s[i])) return n;
+
+    i++;
+    n->L = build(s, i);
+    i++;
+    n->R = build(s, i);
+    return n;
+}
+
+// preorder
+void pre(Node* n) {
+    if(!n) return;
+    cout<<n->t<<" ";
+    pre(n->L);
+    pre(n->R);
+}
+
+// inorder
+void in(Node* n) {
+    if(!n) return;
+    in(n->L);
+    cout<<n->t<<" ";
+    in(n->R);
+}
+
+// postorder
+void post(Node* n) {
+    if(!n) return;
+    post(n->L);
+    post(n->R);
+    cout<<n->t<<" ";
+}
+
+// count nodes
+void countNodes(Node* n, int &tot, int &leaf) {
+    if(!n) return;
+    tot++;
+    if(!n->L && !n->R) leaf++;
+    countNodes(n->L, tot, leaf);
+    countNodes(n->R, tot, leaf);
+}
+
+// clone
+Node* clone(Node* n) {
+    if(!n) return NULL;
+    Node* c = new Node(n->t);
+    c->L = clone(n->L);
+    c->R = clone(n->R);
+    return c;
+}
+
+// mirror
+void mirror(Node* n) {
+    if(!n) return;
+    swap(n->L, n->R);
+    mirror(n->L);
+    mirror(n->R);
+}
+
+// free
+void freet(Node* n) {
+    if(!n) return;
+    freet(n->L);
+    freet(n->R);
+    delete n;
+}
+
+int main() {
+    string s;
+    getline(cin, s);
+
+    int i = 0;
+    Node* root = build(s, i);
+
+    // original traversals
+    pre(root); cout<<"\n";
+    in(root);  cout<<"\n";
+    post(root); cout<<"\n";
+
+    // counting
+    int tot = 0, leaf = 0;
+    countNodes(root, tot, leaf);
+    cout<<tot<<"\n"<<leaf<<"\n"<<tot-leaf<<"\n";
+
+    // mirror
+    Node* m = clone(root);
+    mirror(m);
+
+    pre(m); cout<<"\n";
+    in(m);  cout<<"\n";
+    post(m); cout<<"\n";
+
+    freet(root);
+    freet(m);
+}

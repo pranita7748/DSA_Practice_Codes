@@ -1,0 +1,59 @@
+#include <iostream>
+#include <vector>
+#include <algorithm>
+using namespace std;
+
+struct Task {
+    int idx;
+    double time;
+    double profit;
+    double ratio;
+};
+
+int main() {
+    int n;
+    double T;
+    cout << "Enter number of tasks: ";
+    cin >> n;
+    cout << "Enter total available time T: ";
+    cin >> T;
+
+    vector<Task> tasks(n);
+    for (int i = 0; i < n; i++) {
+        cout << "Task " << i+1 << " time and profit: ";
+        cin >> tasks[i].time >> tasks[i].profit;
+        tasks[i].idx = i+1;
+        tasks[i].ratio = tasks[i].profit / tasks[i].time;
+    }
+
+    sort(tasks.begin(), tasks.end(),
+         [](const Task &a, const Task &b){
+             return a.ratio > b.ratio;
+         });
+
+    double remaining = T;
+    double totalProfit = 0.0;
+
+    cout << "\nScheduled Tasks:\n";
+
+    for (auto &tk : tasks) {
+        if (remaining <= 0) break;
+
+        if (tk.time <= remaining) {
+            cout << "Task " << tk.idx << " -> fraction 1\n";
+            totalProfit += tk.profit;
+            remaining -= tk.time;
+        }
+        else {
+            double frac = remaining / tk.time;
+            cout << "Task " << tk.idx << " -> fraction " << frac << "\n";
+            totalProfit += tk.profit * frac;
+            remaining = 0;
+        }
+    }
+
+    cout << "\nTotal time used = " << (T - remaining) << " out of " << T << endl;
+    cout << "Total profit achieved = " << totalProfit << endl;
+
+    return 0;
+}

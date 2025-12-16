@@ -1,0 +1,61 @@
+#include <iostream>
+#include <vector>
+#include <algorithm>
+using namespace std;
+
+struct Stock {
+    int cost, profit, idx;
+    double ratio;
+};
+
+int main() {
+    int n, C;
+    cout << "Enter number of stocks: ";
+    cin >> n;
+    cout << "Enter total capital available: ";
+    cin >> C;
+
+    vector<Stock> s(n);
+    for (int i = 0; i < n; i++) {
+        cout << "Stock " << i+1 << " investment amount and return: ";
+        cin >> s[i].cost >> s[i].profit;
+        s[i].idx = i + 1;
+        s[i].ratio = (double)s[i].profit / s[i].cost;
+    }
+
+    sort(s.begin(), s.end(), [](const Stock &a, const Stock &b){
+        return a.ratio > b.ratio;     // choose highest profit per unit first
+    });
+
+    double totalProfit = 0.0;
+    double totalInvest = 0.0;
+
+    cout << "\nSelected Stocks (with investment amounts):\n";
+
+    for (auto &st : s) {
+        if (C == 0) break;
+
+        if (st.cost <= C) {
+            cout << "Stock " << st.idx << " -> invested: " << st.cost
+                 << " (full), profit: " << st.profit << "\n";
+            C -= st.cost;
+            totalInvest += st.cost;
+            totalProfit += st.profit;
+        }
+        else {
+            double frac = (double)C / st.cost;
+            cout << "Stock " << st.idx << " -> invested: " << C
+                 << " (fraction " << frac << "), profit: "
+                 << st.profit * frac << "\n";
+
+            totalInvest += C;
+            totalProfit += st.profit * frac;
+            C = 0;
+        }
+    }
+
+    cout << "\nTotal Amount Invested = " << totalInvest << endl;
+    cout << "Total Profit Earned   = " << totalProfit << endl;
+
+    return 0;
+}

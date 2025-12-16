@@ -1,0 +1,71 @@
+
+#include <iostream>
+#include <vector>
+#include <algorithm>
+
+using namespace std;
+
+int main() {
+    int n;
+    float capacity;
+
+    cout << "Enter number of items: ";
+    cin >> n;
+
+    cout << "Enter knapsack capacity: ";
+    cin >> capacity;
+
+    vector<float> value(n);
+    vector<float> weight(n);
+    vector<float> ratio(n);
+    vector<int> index(n);
+
+    for (int i = 0; i < n; i++) {
+        cout << "Enter value and weight of item " << i + 1 << ": ";
+        cin >> value[i] >> weight[i];
+        ratio[i] = value[i] / weight[i];
+        index[i] = i;
+    }
+
+    for (int i = 0; i < n - 1; i++) {
+        for (int j = 0; j < n - i - 1; j++) {
+            if (ratio[index[j]] < ratio[index[j + 1]]) {
+                swap(index[j], index[j + 1]);
+            }
+        }
+    }
+
+    float totalValue = 0.0;
+    float currentWeight = 0.0;
+
+    for (int i = 0; i < n; i++) {
+        int idx = index[i];
+
+        if (currentWeight + weight[idx] <= capacity) {
+            currentWeight += weight[idx];
+            totalValue += value[idx];
+        } else {
+            float remain = capacity - currentWeight;
+            totalValue += value[idx] * (remain / weight[idx]);
+            break;
+        }
+    }
+
+    cout << "Maximum value in knapsack = " << totalValue << endl;
+
+    return 0;
+}
+/*
+OUtput:- kkw@kkw-HP-Pro-Tower-280-G9-E-PCI-Desktop-PC:~$ ./a.out
+Enter number of items: 3
+Enter knapsack capacity: 20
+Enter value and weight of item 1: 15 17
+Enter value and weight of item 2: 14 16
+Enter value and weight of item 3: 11 9
+Maximum value in knapsack = 20.7059
+kkw@kkw-HP-Pro-Tower-280-G9-E-PCI-Desktop-PC:~$ 
+*/
+
+
+
+

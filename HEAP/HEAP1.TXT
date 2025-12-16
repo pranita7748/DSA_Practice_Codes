@@ -1,0 +1,137 @@
+/*Min/max Heaps: Marks obtained by students of second year in an online
+examination of a particular subject are stored by the teacher. Teacher
+wants to find the minimum and maximum marks of the subject. Write a
+menu driven C++ program to find out maximum and minimum marks
+obtained in that subject using heap data structure. Analyze the algorithm*/
+#include <iostream>
+using namespace std;
+
+void maxHeapify(int arr[], int n, int i) {
+    int largest = i;    
+    int left = 2 * i + 1; 
+    int right = 2 * i + 2;
+
+    if (left < n && arr[left] > arr[largest])
+        largest = left;
+
+    if (right < n && arr[right] > arr[largest])
+        largest = right;
+
+    if (largest != i) {
+        swap(arr[i], arr[largest]);
+        maxHeapify(arr, n, largest);
+    }
+}
+
+void buildMaxHeap(int arr[], int n) {
+    int startIdx = (n / 2) - 1;
+    for (int i = startIdx; i >= 0; i--) {
+        maxHeapify(arr, n, i);
+    }
+}
+
+void minHeapify(int arr[], int n, int i) {
+    int smallest = i;      
+    int left = 2 * i + 1; 
+    int right = 2 * i + 2; 
+
+    if (left < n && arr[left] < arr[smallest])
+        smallest = left;
+
+    if (right < n && arr[right] < arr[smallest])
+        smallest = right;
+
+    if (smallest != i) {
+        swap(arr[i], arr[smallest]);
+        minHeapify(arr, n, smallest);
+    }
+}
+
+void buildMinHeap(int arr[], int n) {
+    int startIdx = (n / 2) - 1;
+    for (int i = startIdx; i >= 0; i--) {
+        minHeapify(arr, n, i);
+    }
+}
+
+int main() {
+    int n;
+    cout << "Enter number of students: ";
+    cin >> n;
+
+    int marks[n];
+    cout << "Enter marks of students:\n";
+    for (int i = 0; i < n; i++) {
+        cout << "Student " << i + 1 << ": ";
+        cin >> marks[i];
+    }
+
+    int maxHeap[n]; 
+    int minHeap[n];
+
+    for (int i = 0; i < n; i++) {
+        maxHeap[i] = marks[i];
+        minHeap[i] = marks[i];
+    }
+
+    
+    buildMaxHeap(maxHeap, n);
+    buildMinHeap(minHeap, n);
+
+    int choice;
+    do {
+        cout << "\nMenu:\n";
+        cout << "1. Find Maximum marks (using Max-Heap)\n";
+        cout << "2. Find Minimum marks (using Min-Heap)\n";
+        cout << "3. Exit\n";
+        cout << "Enter your choice: ";
+        cin >> choice;
+
+        if (choice == 1) {
+            cout << "Maximum marks obtained: " << maxHeap[0] << endl;  
+        }
+        else if (choice == 2) {
+            cout << "Minimum marks obtained: " << minHeap[0] << endl;  
+        }
+        else if (choice == 3) {
+            cout << "Exiting...\n";
+        }
+        else {
+            cout << "Invalid choice! Try again.\n";
+        }
+    } while (choice != 3);
+
+    return 0;
+}
+/*kkw@kkw-HP-Pro-Tower-280-G9-E-PCI-Desktop-PC:~$ ./a.out
+Enter number of students: 5
+Enter marks of students:
+Student 1: 87
+Student 2: 67
+Student 3: 54
+Student 4: 34
+Student 5: 89
+
+Menu:
+1. Find Maximum marks (using Max-Heap)
+2. Find Minimum marks (using Min-Heap)
+3. Exit
+Enter your choice: 1
+Maximum marks obtained: 89
+
+Menu:
+1. Find Maximum marks (using Max-Heap)
+2. Find Minimum marks (using Min-Heap)
+3. Exit
+Enter your choice: 2
+Minimum marks obtained: 34
+
+Menu:
+1. Find Maximum marks (using Max-Heap)
+2. Find Minimum marks (using Min-Heap)
+3. Exit
+Enter your choice: 3
+Exiting...
+*/
+
+

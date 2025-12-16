@@ -1,0 +1,75 @@
+#include <iostream>
+#include <vector>
+using namespace std;
+
+int main() {
+    int n;
+    cout << "Enter number of airlines: ";
+    cin >> n;
+
+    // Adjacency Matrix
+    vector<vector<int>> mat(n, vector<int>(n, 0));
+
+    // Adjacency List (airline -> list of (partner, weight))
+    vector<vector<pair<int,int>>> adj(n);
+
+    int e;
+    cout << "Enter number of partnerships: ";
+    cin >> e;
+
+    cout << "Enter partnerships: AirlineA AirlineB Weight\n";
+    for (int i = 0; i < e; i++) {
+        int a, b, w;
+        cin >> a >> b >> w;
+
+        mat[a][b] = w;
+        mat[b][a] = w;
+
+        adj[a].push_back({b, w});
+        adj[b].push_back({a, w});
+    }
+
+    while (true) {
+        cout << "\nMENU\n";
+        cout << "1. Check partnership between two airlines\n";
+        cout << "2. Display all partner airlines of a given airline\n";
+        cout << "3. Exit\n";
+        cout << "Enter choice: ";
+
+        int ch;
+        cin >> ch;
+
+        if (ch == 1) {
+            int a, b;
+            cout << "Enter Airline A: ";
+            cin >> a;
+            cout << "Enter Airline B: ";
+            cin >> b;
+
+            if (mat[a][b] != 0)
+                cout << "Partnership exists. Weight = " << mat[a][b] << endl;
+            else
+                cout << "No partnership.\n";
+        }
+
+        else if (ch == 2) {
+            int a;
+            cout << "Enter airline: ";
+            cin >> a;
+
+            cout << "Partners of airline " << a << ":\n";
+            for (auto &p : adj[a])
+                cout << p.first << " (Weight=" << p.second << ")\n";
+        }
+
+        else if (ch == 3) {
+            break;
+        }
+
+        else {
+            cout << "Invalid choice.\n";
+        }
+    }
+
+    return 0;
+}

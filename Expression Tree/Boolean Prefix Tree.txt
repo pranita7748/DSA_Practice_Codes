@@ -1,0 +1,224 @@
+#include <iostream>
+#include <stack>
+#include <string>
+#include <cctype>
+using namespace std;
+
+struct Node {
+    char data;
+    Node *left, *right;
+    Node(char x) { data = x; left = right = NULL; }
+};
+
+// Build tree from prefix (right-to-left stack method)
+Node* buildTree(string s) {
+    stack<Node*> st;
+
+    for (int i = s.size() - 1; i >= 0; i--) {
+        char c = s[i];
+
+        Node* n = new Node(c);
+
+        if (isalnum(c) || c=='0' || c=='1') {
+            st.push(n);        // operand
+        } 
+        else if (c == '!') {    // unary operator
+            n->left = st.top(); st.pop();
+            st.push(n);
+        }
+        else {                  // binary operator (&, |)
+            Node *a = st.top(); st.pop();
+            Node *b = st.top(); st.pop();
+            n->left  = a;
+            n->right = b;
+            st.push(n);
+        }
+    }
+    return st.top();
+}
+
+// Recursive traversals
+void preorder(Node* r){
+    if(!r) return;
+    cout << r->data << " ";
+    preorder(r->left);
+    preorder(r->right);
+}
+void inorder(Node* r){
+    if(!r) return;
+    inorder(r->left);
+    cout << r->data << " ";
+    inorder(r->right);
+}
+void postorder(Node* r){
+    if(!r) return;
+    postorder(r->left);
+    postorder(r->right);
+    cout << r->data << " ";
+}
+
+// Non-recursive traversals
+void preorderIter(Node* r){
+    if(!r) return;
+    stack<Node*> st;
+    st.push(r);
+    while(!st.empty()){
+        Node* n = st.top(); st.pop();
+        cout << n->data << " ";
+        if(n->right) st.push(n->right);
+        if(n->left)  st.push(n->left);
+    }
+}
+void inorderIter(Node* r){
+    stack<Node*> st;
+    Node* cur = r;
+    while(cur || !st.empty()){
+        while(cur){ st.push(cur); cur = cur->left; }
+        cur = st.top(); st.pop();
+        cout << cur->data << " ";
+        cur = cur->right;
+    }
+}
+void postorderIter(Node* r){
+    stack<Node*> s1, s2;
+    s1.push(r);
+    while(!s1.empty()){
+        Node* n = s1.top(); s1.pop();
+        s2.push(n);
+        if(n->left)  s1.push(n->left);
+        if(n->right) s1.push(n->right);
+    }
+    while(!s2.empty()){
+        cout << s2.top()->data << " ";
+        s2.pop();
+    }
+}
+
+// Simplify Boolean Expression (very basic safe rules)
+Node* simplify(Node* r){
+    if(!r) return r;
+
+    r->left  = simplify(r->left);
+    r->right = simplify(r->right);
+
+    // Rule: !0 = 1, !1 = 0
+    if(r->data == '!'){
+        if(r->left && (r->left->data == '0' || r->left->data == '1')){
+            r->data = (r->left->data == '0') ? '1' : '0';
+            r->left = NULL;
+        }
+        return r;
+    }
+
+    // If both children numeric, simplify & and |
+    if(r->left && r->right &&
+       (r->left->data=='0'||r->left->data=='1') &&
+       (r->right->data=='0'||r->right->data=='1'))
+    {
+        char a = r->left->data;
+        char b = r->right->data;
+        if(r->data == '&'){
+            r->data = (a=='1' && b=='1') ? '1' : '0';
+        }
+        else if(r->data == '|'){
+            r->data = (a=='1' || b=='1') ? '1' : '0';
+        }
+        r->left = r->right = NULL;
+    }
+
+    return r;
+}
+
+// Mirror
+void mirror(Node* r){
+    if(!r) return;
+    swap(r->left, r->right);
+    mirror(r->left);
+    mirror(r->right);
+}
+
+// Free Memory
+void freeTree(Node* r){
+    if(!r) return;
+    freeTree(r->left);
+    freeTree(r->right);
+    delete r;
+}
+
+int main(){
+    vector<Node*> trees;
+    vector<string> exprs;
+
+    while(true){
+        cout << "\nMENU\n";
+        cout << "1. Enter Prefix Boolean Expression\n";
+        cout << "2. Display Traversals (Recursive & Non-Recursive)\n";
+        cout << "3. Simplify Expression (Logical Laws)\n";
+        cout << "4. Mirror Each Tree\n";
+        cout << "5. Exit\n";
+        cout << "Enter choice: ";
+
+        int ch; cin >> ch;
+
+        if(ch == 1){
+            string s;
+            cout << "Enter prefix: ";
+            cin >> s;
+
+            Node* root = buildTree(s);
+            trees.push_back(root);
+            exprs.push_back(s);
+
+            cout << "Tree constructed.\n";
+        }
+
+        else if(ch == 2){
+            if(trees.empty()){ cout<<"No trees.\n"; continue; }
+            
+            for(int i=0; i<trees.size(); i++){
+                cout << "\nTree " << i+1 << " (" << exprs[i] << ")\n";
+
+                cout << "Preorder  : "; preorder(trees[i]); cout<<"\n";
+                cout << "Inorder   : "; inorder(trees[i]); cout<<"\n";
+                cout << "Postorder : "; postorder(trees[i]); cout<<"\n";
+
+                cout << "Pre (Iter): "; preorderIter(trees[i]); cout<<"\n";
+                cout << "In  (Iter): "; inorderIter(trees[i]); cout<<"\n";
+                cout << "Post(Iter): "; postorderIter(trees[i]); cout<<"\n";
+            }
+        }
+
+        else if(ch == 3){
+            if(trees.empty()){ cout<<"No trees.\n"; continue; }
+
+            for(int i=0;i<trees.size();i++){
+                cout << "\nSimplifying Tree " << i+1 << endl;
+                trees[i] = simplify(trees[i]);
+
+                cout << "Simplified Preorder : "; preorder(trees[i]); cout<<"\n";
+            }
+        }
+
+        else if(ch == 4){
+            if(trees.empty()){ cout<<"No trees.\n"; continue; }
+
+            for(int i=0;i<trees.size();i++){
+                cout << "\nMirror Tree " << i+1 << endl;
+                mirror(trees[i]);
+
+                cout << "Preorder : "; preorder(trees[i]); cout<<"\n";
+                cout << "Inorder  : "; inorder(trees[i]); cout<<"\n";
+                cout << "Postorder: "; postorder(trees[i]); cout<<"\n";
+            }
+        }
+
+        else if(ch == 5){
+            for(Node* r : trees) freeTree(r);
+            break;
+        }
+
+        else cout<<"Invalid choice\n";
+    }
+
+    return 0;
+}
